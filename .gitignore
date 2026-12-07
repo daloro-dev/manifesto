@@ -1,0 +1,11 @@
+config.json
+.tokens.json
+.gtokens.json
+settings.json
+target.bin
+target.json
+photos.json
+photos-cache/
+_to_delete/
+node_modules/
+.DS_Store

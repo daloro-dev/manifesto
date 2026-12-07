@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Manifesto · Control</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#121214"><script src="standalone.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#121214;color:#e8e6e1;font:15px/1.4 system-ui,sans-serif;padding:16px;max-width:640px;margin:auto}
+h1{font-size:18px;margin:0 0 12px}h2{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#8a8a90;margin:22px 0 6px}
+.card{background:#1b1b1f;border-radius:8px;padding:12px 14px;margin-bottom:10px}
+.row{display:grid;grid-template-columns:150px 1fr 44px;align-items:center;gap:10px;margin:8px 0}
+.row span.v{text-align:right;color:#9a9aa2;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:#e0b34a}
+button,a.btn,select{background:#2a2a30;color:#eee;border:0;border-radius:6px;padding:9px 14px;font:inherit;cursor:pointer;text-decoration:none;display:inline-block}
+button.primary,a.primary{background:#e0b34a;color:#161616}
+.hint{color:#8a8a90;font-size:12.5px}.np b{font-size:16px}.line{margin-top:8px;color:#c9c5ba;font-style:italic;min-height:1.4em}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button.on{background:#e0b34a;color:#161616}
+.ends{display:flex;justify-content:space-between;font-size:11px;color:#77777f;margin:-4px 0 4px 160px}
+
+.conn{display:grid;gap:10px}.crow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.crow b{min-width:90px}
+.dot{width:10px;height:10px;border-radius:50%;background:#555;display:inline-block;margin-right:6px}.dot.ok{background:#5fcf80}.dot.warn{background:#e0b34a}
+#wiz{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;padding:14px;z-index:50}
+#wiz.on{display:flex}#wizbox{background:#1b1b1f;border-radius:10px;max-width:560px;width:100%;max-height:92vh;overflow:auto;padding:18px}
+#wizbox h3{margin:0 0 4px;font-size:17px}#wizbox ol{padding-left:20px;margin:8px 0}#wizbox li{margin:5px 0}
+#wizbox input[type=text],#wizbox input[type=password]{width:100%;background:#121214;color:#eee;border:1px solid #333;border-radius:6px;padding:9px;font:inherit;margin:4px 0}
+.steps{display:flex;gap:5px;margin-bottom:12px}.steps i{flex:1;height:4px;border-radius:2px;background:#333}.steps i.done{background:#5fcf80}.steps i.cur{background:#e0b34a}
+code.uri{background:#121214;padding:3px 6px;border-radius:4px;font-size:12.5px;word-break:break-all}.err{background:#3a1d1d;color:#ffb4b4;padding:8px 10px;border-radius:6px;margin:8px 0;font-size:13px}
+.wnav{display:flex;justify-content:space-between;gap:8px;margin-top:14px}
+</style></head><body>
+<h1>Manifesto · Control</h1>
+<div class="card np" id="np">Cargando…</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn primary" href="./" target="_blank">Abrir proyector</a><button id="reroll">Regenerar collage</button><button id="wizopen">Asistente de conexión</button></div>
+<p class="hint">En el proyector: <b>F</b> pantalla completa · <b>R</b> regenerar · doble clic también activa pantalla completa.</p>
+
+<h2>Conexiones</h2>
+<div class="card conn">
+  <div class="crow"><b>Spotify</b><span id="cs-spot" class="hint"></span><span style="flex:1"></span>
+    <a class="btn" id="cs-spot-go" href="/login">Conectar</a><button id="cs-spot-out">Desconectar</button><button id="cs-spot-cfg">Configurar…</button></div>
+  <div class="crow"><b>Google Photos</b><span id="cs-goog" class="hint"></span><span style="flex:1"></span>
+    <a class="btn" id="cs-goog-go" href="/gauth">Conectar</a><button id="cs-goog-out">Desconectar</button><button id="cs-goog-cfg">Configurar…</button></div>
+  <div><button class="primary" id="wizopen2">Asistente de conexión paso a paso</button></div>
+</div>
+<h2>Mis fotos (Google Photos)</h2>
+<div class="card">
+  <p class="hint" style="margin-top:0">Google solo permite que elijas las fotos o álbumes que quieras usar. Se guardan en esta computadora y aparecen en los collages y en el fotomosaico.</p>
+  <div id="gstatus" class="hint" style="margin-bottom:8px">…</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <button class="primary" id="gpick">Elegir fotos…</button>
+    <button id="gonly">Solo mis fotos</button>
+    <button id="gclear">Quitar mis fotos</button>
+  </div>
+</div>
+<div id="wiz"><div id="wizbox"></div></div>
+<h2>Mood</h2>
+<div class="card"><div class="chips" id="moods"></div><div style="margin-top:10px"><button id="surprise">🎲 Sorpréndeme (mood + efecto)</button></div></div>
+<h2>Efecto</h2>
+<div class="card"><div class="chips" id="effects"></div>
+  <div class="row"><label>Sectores (caleidoscopio)</label><input type="range" id="segments" min="2" max="16" step="2"><span class="v"></span></div>
+  <div class="row"><label>Movimiento</label><select id="motion"></select><span></span></div>
+</div>
+<h2>Fotomosaico (foto semilla)</h2>
+<div class="card">
+  <p class="hint" style="margin-top:0">Elige el efecto <b>Fotomosaico</b> y sube una foto: se arma con recortes de todas las imágenes que Manifesto recolecta durante la sesión.</p>
+  <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+    <img id="tpreview" style="width:84px;height:84px;object-fit:cover;border-radius:6px;background:#2a2a30;display:none">
+    <label class="btn primary" style="cursor:pointer">Subir foto<input type="file" id="tfile" accept="image/png,image/jpeg,image/webp,image/gif" hidden></label>
+    <button id="tclear">Quitar foto</button><button id="mreset">Reiniciar mosaico</button><span class="hint" id="tstatus"></span>
+  </div>
+  <div class="row"><label>Columnas (detalle)</label><input type="range" id="mosaicCols" min="20" max="160"><span class="v"></span></div>
+  <div class="row"><label>Piezas por segundo</label><input type="range" id="mosaicRate" min="3" max="300"><span class="v"></span></div>
+  <div class="row"><label>Fidelidad de color %</label><input type="range" id="mosaicTint" min="0" max="70"><span class="v"></span></div>
+  <div class="row"><label>Foto fantasma %</label><input type="range" id="mosaicGhost" min="0" max="60"><span class="v"></span></div>
+  <div class="row"><label>Tolerancia de color</label><input type="range" id="mosaicTol" min="20" max="160"><span class="v"></span></div>
+  <div class="row"><label>Ver collage (seg.)</label><input type="range" id="mosaicPeek" min="0" max="20"><span class="v"></span></div>
+  <div class="row"><label>Ajuste de foto</label><select id="mosaicFit"><option value="contain">Completa</option><option value="cover">Llenar pantalla</option></select><span></span></div>
+</div>
+<h2>Relevancia ↔ azar</h2>
+<div class="card">
+  <div class="row"><label>Relevancia</label><input type="range" id="relevance" min="0" max="100"><span class="v"></span></div>
+  <div class="ends"><span>solo letra + artista</span><span>azar con la letra de semilla</span></div>
+  <div class="row"><label>Semilla fija</label><input type="checkbox" id="seedLock"><span></span></div>
+  <div class="row"><label>Semilla</label><input type="range" id="seed" min="1" max="9999"><span class="v"></span></div>
+</div>
+
+<h2>Cuándo cambia</h2>
+<div class="card">
+  <div class="row"><label>Modo</label><select id="mode"><option value="lyrics">Con los versos</option><option value="timer">Cada N segundos</option></select><span></span></div>
+  <div class="row"><label>Versos por collage</label><input type="range" id="linesPerCollage" min="1" max="12"><span class="v"></span></div>
+  <div class="row"><label>Segundos por collage</label><input type="range" id="seconds" min="6" max="90"><span class="v"></span></div>
+</div>
+
+<h2>Contenido (mezcla)</h2>
+<div class="card" id="mix"></div>
+
+<h2>Composición</h2>
+<div class="card">
+  <div class="row"><label>Reutilizar imágenes %</label><input type="range" id="reuse" min="0" max="95"><span class="v"></span></div>
+  <div class="row"><label>Lluvia de palabras y citas</label><input type="range" id="textRain" min="0" max="100"><span class="v"></span></div>
+  <div class="row"><label>Piezas</label><input type="range" id="density" min="2" max="40"><span class="v"></span></div>
+  <div class="row"><label>Traslape %</label><input type="range" id="overlap" min="0" max="60"><span class="v"></span></div>
+  <div class="row"><label>Giro máx. °</label><input type="range" id="rotation" min="0" max="25"><span class="v"></span></div>
+  <div class="row"><label>Separación px</label><input type="range" id="gap" min="0" max="30"><span class="v"></span></div>
+  <div class="row"><label>Filtro</label><select id="filter"></select><span></span></div>
+  <div class="row"><label>Créditos de obra</label><input type="checkbox" id="captions"><span></span></div>
+  <div class="row"><label>Título y artista</label><input type="checkbox" id="showTitle"><span></span></div>
+</div>
+<script src="moods.js"></script>
+<script>
+const MIX = {mine:'Mis fotos (Google)', art:'Pintura / arte', photo:'Fotografía', drawing:'Dibujo / grabado', quote:'Citas', poem:'Poemas', word:'Palabras tipográficas'};
+const mixBox = document.getElementById('mix');
+for (const [k,l] of Object.entries(MIX)) mixBox.insertAdjacentHTML('beforeend', `<div class="row"><label>${l}</label><input type="range" data-mix="${k}" min="0" max="100"><span class="v"></span></div>`);
+let S = null, busy = 0;
+const post = p => fetch('/api/settings',{method:'POST',body:JSON.stringify(p)});
+let t; const debounced = p => { clearTimeout(t); busy = Date.now(); t = setTimeout(()=>post(p), 150); };
+function bind(el, key, isMix){
+  const v = el.parentElement.querySelector('.v');
+  el.addEventListener('input', () => {
+    const val = el.type==='checkbox' ? el.checked : el.tagName==='SELECT' ? el.value : Number(el.value);
+    if (v) v.textContent = val;
+    debounced(isMix ? {mix:{[key]:val}} : {[key]:val});
+  });
+}
+const fill = (id, obj) => { const el = document.getElementById(id); for (const [k,l] of Object.entries(obj)) el.insertAdjacentHTML('beforeend', `<option value="${k}">${l}</option>`); };
+fill('filter', FILTERS); fill('motion', MOTIONS);
+const moodBox = document.getElementById('moods'), effBox = document.getElementById('effects');
+for (const [k,m] of Object.entries(MOODS)) { const b = document.createElement('button'); b.textContent = m.label; b.dataset.k = k; b.onclick = () => { busy = 0; const st = { ...m.settings }; if (S?.settings.effect === 'photomosaic') delete st.effect; post({ mood: k, ...st, reroll: (S?.settings.reroll||0)+1 }); }; moodBox.appendChild(b); }
+for (const [k,l] of Object.entries(EFFECTS)) { const b = document.createElement('button'); b.textContent = l; b.dataset.k = k; b.onclick = () => post({ effect: k }); effBox.appendChild(b); }
+document.getElementById('surprise').onclick = () => { const mk = Object.keys(MOODS), ek = Object.keys(EFFECTS).filter(e => e !== 'photomosaic'); const k = mk[Math.floor(Math.random()*mk.length)]; post({ mood: k, ...MOODS[k].settings, effect: ek[Math.floor(Math.random()*ek.length)], reroll: (S?.settings.reroll||0)+1 }); };
+document.querySelectorAll('input[id],select[id]').forEach(el => bind(el, el.id));
+document.querySelectorAll('[data-mix]').forEach(el => bind(el, el.dataset.mix, true));
+document.getElementById('tfile').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  document.getElementById('tstatus').textContent = 'Subiendo…';
+  const r = await fetch('/api/target', { method: 'POST', headers: { 'Content-Type': f.type }, body: f });
+  document.getElementById('tstatus').textContent = r.ok ? 'Listo. Elige el efecto Fotomosaico.' : 'No se pudo subir (png, jpg, webp o gif, máx. 15 MB).';
+  if (r.ok) post({ effect: 'photomosaic' });
+};
+document.getElementById('tclear').onclick = () => fetch('/api/target', { method: 'DELETE' });
+document.getElementById('mreset').onclick = () => post({ mosaicReset: (S?.settings.mosaicReset||0)+1 });
+let gpoll = null, picking = false;
+const gs = document.getElementById('gstatus');
+async function pickPhotos() {
+  const r = await (await fetch('/api/photos/session', { method: 'POST' })).json();
+  if (r.error) { gs.textContent = 'No se pudo abrir el selector: ' + r.error; return; }
+  window.open(r.pickerUri, '_blank'); picking = true;
+  clearInterval(gpoll);
+  gpoll = setInterval(async () => {
+    const p = await (await fetch('/api/photos/poll')).json();
+    if (p.status === 'ready' || p.status === 'expired' || p.status === 'error') { clearInterval(gpoll); picking = false; if (p.status !== 'ready') gs.textContent = 'La selección no se completó. ' + (p.error || ''); }
+  }, 3000);
+}
+document.getElementById('gpick').onclick = pickPhotos;
+document.getElementById('gonly').onclick = () => post({ mix: { mine: 70, art: 0, photo: 0, drawing: 0, quote: 10, poem: 5, word: 15 }, reroll: (S?.settings.reroll||0)+1 });
+document.getElementById('gclear').onclick = () => fetch('/api/photos', { method: 'DELETE' });
+document.getElementById('reroll').onclick = () => post({reroll:(S?.settings.reroll||0)+1});
+function applySettings(s){
+  moodBox.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.k===s.mood));
+  effBox.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.k===s.effect));
+  if (Date.now()-busy < 1500) return;
+  document.querySelectorAll('input[id],select[id]').forEach(el => { const val=s[el.id]; if(val===undefined)return; if(el.type==='checkbox') el.checked=val; else el.value=val; const v=el.parentElement.querySelector('.v'); if(v) v.textContent=val; });
+  document.querySelectorAll('[data-mix]').forEach(el => { el.value=s.mix[el.dataset.mix]; el.parentElement.querySelector('.v').textContent=s.mix[el.dataset.mix]; });
+}
+async function poll(){
+  try{
+    S = await (await fetch('/api/state')).json();
+    applySettings(S.settings);
+    const P = S.photos || {};
+    C = await (await fetch('/api/connections')).json(); renderConn(); renderWiz();
+    document.getElementById('gpick').disabled = !P.connected;
+    if (!P.configured) gs.innerHTML = 'Google sin configurar. Usa el asistente de conexión.';
+    else if (!P.connected) gs.textContent = 'Google no conectado.';
+    else if (picking) gs.textContent = 'Elige tus fotos en la ventana de Google y pulsa Listo…';
+    else gs.textContent = `Conectado · ${P.cached} fotos listas de ${P.total} elegidas` + (P.downloading ? ` · descargando (${P.pending} pendientes)` : '') + (P.error ? ` · aviso: ${P.error}` : '');
+    const tp = document.getElementById('tpreview'); tp.style.display = S.hasTarget ? '' : 'none';
+    if (S.hasTarget && tp.dataset.v !== String(S.targetVersion)) { tp.dataset.v = S.targetVersion; const tu = '/api/target?v=' + S.targetVersion; tp.src = window.resolveUrl ? await window.resolveUrl(tu) : tu; }
+    const n = S.now, np = document.getElementById('np');
+    if (S.needsClientId) np.innerHTML = '<b>Spotify sin configurar</b><div class="hint">Abre el <a href="#" onclick="openWiz(1);return false" style="color:#e0b34a">asistente de conexión</a>.</div>';
+    else if (n.status==='login') np.innerHTML = 'Spotify no conectado. Usa <b>Conexiones</b> o el <a href="#" onclick="openWiz(2);return false" style="color:#e0b34a">asistente</a>.';
+    else if (!n.id) np.textContent = n.status==='error' ? 'Error de Spotify…' : 'Nada en reproducción. Pon música en Spotify (cualquier dispositivo).';
+    else {
+      const L = S.lyrics, lines = L?.lines||[];
+      let pos = n.progressMs + (S.serverTime - n.fetchedAt); if (n.status==='playing') pos += 0; 
+      let cur = ''; if (L?.synced) { for (const l of lines) if (l.t <= pos) cur = l.text; }
+      np.innerHTML = `<b>${n.title}</b><br>${n.artist} <span class="hint">· ${n.status==='paused'?'en pausa':'sonando'} · letras: ${L?.loading?'buscando…':L?.found?(L.synced?'sincronizadas':'sin sincronía (modo temporizador)'):'no encontradas (se usa título/artista)'}</span><div class="line">${cur.replace(/</g,'&lt;')}</div>`;
+    }
+  }catch{}
+}
+
+// ---------- Conexiones + asistente ----------
+let C = null, wizOpen = false, wizManual = null, wizErr = '';
+(window.oauthReady || Promise.resolve()).then(() => { wizErr = new URLSearchParams(location.search).get('err') || ''; if (new URLSearchParams(location.search).get('wizard')) { wizOpen = true; history.replaceState(null, '', location.pathname); } });
+const $ = id => document.getElementById(id);
+function renderConn() {
+  const sp = C.spotify, g = C.google;
+  $('cs-spot').innerHTML = `<span class="dot ${sp.connected ? 'ok' : sp.configured ? 'warn' : ''}"></span>` + (sp.connected ? 'Conectado' : sp.configured ? 'Configurado, sin conectar' : 'Sin configurar');
+  $('cs-goog').innerHTML = `<span class="dot ${g.connected ? 'ok' : g.configured ? 'warn' : ''}"></span>` + (g.connected ? 'Conectado' : g.configured ? 'Configurado, sin conectar' : 'Sin configurar');
+  $('cs-spot-go').textContent = sp.connected ? 'Reconectar' : 'Conectar'; $('cs-spot-go').style.display = sp.configured ? '' : 'none';
+  $('cs-goog-go').textContent = g.connected ? 'Reconectar' : 'Conectar'; $('cs-goog-go').style.display = g.configured ? '' : 'none';
+  $('cs-spot-out').style.display = sp.connected ? '' : 'none'; $('cs-goog-out').style.display = g.connected ? '' : 'none';
+}
+$('cs-spot-out').onclick = async () => { await fetch('/api/spotify/logout', { method: 'POST' }); poll(); };
+$('cs-goog-out').onclick = async () => { await fetch('/api/google/logout', { method: 'POST' }); poll(); };
+function stepsDone() {
+  const sp = C.spotify, g = C.google, P = S?.photos || {};
+  return [sp.configured, sp.connected, g.configured && g.hasSecret, g.connected, (P.total || 0) > 0];
+}
+function openWiz(step) { wizOpen = true; wizManual = step == null ? null : step - 1; renderWiz(true); }
+$('wizopen').onclick = () => openWiz(); $('wizopen2').onclick = () => openWiz();
+$('cs-spot-cfg').onclick = () => openWiz(1); $('cs-goog-cfg').onclick = () => openWiz(3);
+const copyBtn = t => `<button onclick="navigator.clipboard.writeText('${t}');this.textContent='Copiado ✓'">Copiar</button>`;
+let wizKey = '';
+function renderWiz(force) {
+  const box = $('wiz'); box.classList.toggle('on', wizOpen);
+  if (!wizOpen || !C) return;
+  const done = stepsDone();
+  let cur = wizManual != null ? wizManual : (done.indexOf(false) < 0 ? 5 : done.indexOf(false));
+  const key = cur + '|' + done.join() + '|' + wizErr + '|' + (picking ? 'p' : '') + '|' + (cur === 4 ? (S?.photos?.cached || 0) + '/' + (S?.photos?.total || 0) : '');
+  if (!force && key === wizKey) return;       // no reconstruir si nada cambió (conserva lo que se está escribiendo)
+  wizKey = key;
+  const typed = { a: $('w-sid')?.value, b: $('w-gid')?.value, c: $('w-gsec')?.value };
+  const sp = C.spotify, g = C.google, P = S?.photos || {};
+  const bar = `<div class="steps">${done.map((d, i) => `<i class="${i === cur ? 'cur' : d ? 'done' : ''}"></i>`).join('')}<i class="${cur === 5 ? 'cur' : ''}"></i></div>`;
+  const err = wizErr ? `<div class="err">${wizErr.replace(/</g, '&lt;')}</div>` : '';
+  const T = [
+`<h3>1 · Crear la app en Spotify</h3><div class="hint">Una sola vez. Es gratis; Spotify puede exigir cuenta Premium para apps en modo desarrollo.</div>
+<ol><li>Abre <a href="https://developer.spotify.com/dashboard" target="_blank" style="color:#e0b34a">developer.spotify.com/dashboard</a> y crea una app (nombre: Manifesto).</li>
+<li>En <b>Redirect URI</b> pon exactamente: <code class="uri">${sp.redirectUri}</code> ${copyBtn(sp.redirectUri)}</li>
+<li>En APIs marca <b>Web API</b>, acepta los términos y guarda.</li>
+<li>Copia el <b>Client ID</b> (Settings) y pégalo aquí:</li></ol>
+<input type="text" id="w-sid" placeholder="Client ID de Spotify" value="${sp.clientId}"><button class="primary" id="w-save-s">Guardar Client ID</button>`,
+`<h3>2 · Conectar tu cuenta de Spotify</h3>
+<div class="hint">Se abrirá Spotify para que autorices a Manifesto a ver qué canción suena (solo lectura). Te regresará aquí.</div>
+<p><a class="btn primary" href="/login">${sp.connected ? 'Reconectar Spotify' : 'Conectar Spotify'}</a></p>${sp.connected ? '<p>✓ Spotify conectado.</p>' : ''}`,
+C.mode === 'standalone' ? `<h3>3 · Credenciales de Google</h3><div class="hint">Opcional: solo si quieres usar tus fotos de Google Photos. En modo app no se usa secreto.</div>
+<ol><li>En <a href="https://console.cloud.google.com/" target="_blank" style="color:#e0b34a">Google Cloud Console</a> abre tu cliente OAuth de tipo <b>Aplicación web</b> (o crea uno) con la API <b>Google Photos Picker</b> habilitada.</li>
+<li>En <b>Orígenes autorizados de JavaScript</b> agrega: <code class="uri">${g.origin}</code> ${copyBtn(g.origin)}</li>
+<li>En <b>URI de redireccionamiento autorizados</b> agrega: <code class="uri">${g.redirectUri}</code> ${copyBtn(g.redirectUri)}</li>
+<li>Pega el Client ID:</li></ol>
+<input type="text" id="w-gid" placeholder="Client ID de Google" value="${g.clientId}">
+<button class="primary" id="w-save-g">Guardar</button>` :
+`<h3>3 · Credenciales de Google</h3><div class="hint">Opcional: solo si quieres usar tus fotos de Google Photos. Si no, salta al final.</div>
+<ol><li>En <a href="https://console.cloud.google.com/" target="_blank" style="color:#e0b34a">Google Cloud Console</a> crea un proyecto y habilita <b>Google Photos Picker API</b>.</li>
+<li>En <b>Google Auth Platform</b> configura la pantalla de consentimiento: tipo Externo, modo Pruebas, y agrega tu correo como usuario de prueba.</li>
+<li>En <b>Clientes</b> crea uno de tipo <b>Aplicación web</b> con este URI de redirección: <code class="uri">${g.redirectUri}</code> ${copyBtn(g.redirectUri)}</li>
+<li>Pega el ID y el secreto del cliente:</li></ol>
+<input type="text" id="w-gid" placeholder="Client ID de Google" value="${g.clientId}">
+<input type="password" id="w-gsec" placeholder="${g.hasSecret ? 'Secreto guardado (déjalo vacío para conservarlo)' : 'Client secret de Google'}" autocomplete="off">
+<button class="primary" id="w-save-g">Guardar</button>`,
+`<h3>4 · Conectar tu cuenta de Google</h3>
+<div class="hint">Google mostrará “app no verificada” porque está en modo Pruebas: pulsa <b>Avanzado</b> → <b>Ir a Manifesto</b>. En modo Pruebas el permiso caduca a los 7 días; basta con reconectar.${C.mode === 'standalone' ? ' En modo app el acceso dura 1 hora: elige tus fotos justo después de conectar.' : ''}</div>
+<p><a class="btn primary" href="/gauth">${g.connected ? 'Reconectar Google' : 'Conectar Google'}</a></p>${g.connected ? '<p>✓ Google conectado.</p>' : ''}`,
+`<h3>5 · Elegir tus fotos</h3><div class="hint">Se abre el selector de Google Photos; elige fotos o álbumes y pulsa Listo.</div>
+<p><button class="primary" id="w-pick" ${g.connected ? '' : 'disabled'}>Elegir fotos…</button></p>
+<p class="hint">${picking ? 'Esperando tu selección en la ventana de Google…' : `${P.cached || 0} fotos listas de ${P.total || 0} elegidas${P.downloading ? ' · descargando…' : ''}`}</p>`,
+`<h3>Todo listo</h3><p>Spotify: ${sp.connected ? '✓' : '✗ pendiente'} · Google Photos: ${g.connected ? '✓' : '— omitido'} · Fotos: ${P.total || 0}</p>
+<p><a class="btn primary" href="./" target="_blank">Abrir proyector</a></p>`];
+  $('wizbox').innerHTML = bar + err + T[cur] + `<div class="wnav"><div>${cur > 0 ? '<button id="w-prev">← Atrás</button>' : ''}</div><div style="display:flex;gap:8px"><button id="w-close">Cerrar</button>${cur < 5 ? '<button id="w-next">' + (done[cur] ? 'Siguiente →' : 'Saltar →') + '</button>' : ''}</div></div>`;
+  if (typed.a != null && $('w-sid')) $('w-sid').value = typed.a; if (typed.b != null && $('w-gid')) $('w-gid').value = typed.b; if (typed.c && $('w-gsec')) $('w-gsec').value = typed.c;
+  const go = n => { wizManual = n; wizErr = ''; renderWiz(true); };
+  if ($('w-prev')) $('w-prev').onclick = () => go(cur - 1);
+  if ($('w-next')) $('w-next').onclick = () => go(cur + 1);
+  $('w-close').onclick = () => { wizOpen = false; wizManual = null; wizErr = ''; renderWiz(true); };
+  if ($('w-save-s')) $('w-save-s').onclick = async () => {
+    const v = $('w-sid').value.trim(); if (!v) return;
+    const r = await fetch('/api/config', { method: 'POST', body: JSON.stringify({ spotifyClientId: v }) });
+    if (!r.ok) { wizErr = 'No se pudo guardar (solo se permite desde la computadora donde corre Manifesto).'; renderWiz(true); return; }
+    C = await (await fetch('/api/connections')).json(); go(1);
+  };
+  if ($('w-save-g')) $('w-save-g').onclick = async () => {
+    const body = { googleClientId: $('w-gid').value.trim() }; const sec = $('w-gsec').value.trim(); if (sec) body.googleClientSecret = sec;
+    if (!body.googleClientId) return;
+    const r = await fetch('/api/config', { method: 'POST', body: JSON.stringify(body) });
+    if (!r.ok) { wizErr = 'No se pudo guardar (solo se permite desde la computadora donde corre Manifesto).'; renderWiz(true); return; }
+    C = await (await fetch('/api/connections')).json(); go(3);
+  };
+  if ($('w-pick')) $('w-pick').onclick = async () => { await pickPhotos(); wizKey = ''; renderWiz(true); };
+}
+setInterval(poll, 2000); poll();
+</script></body></html>
